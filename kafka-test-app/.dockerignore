@@ -1,0 +1,15 @@
+target/
+.git/
+.gitignore
+.mvn/
+.idea/
+*.iml
+*.log
+README.md
+DEPLOY_GUIDE.md
+build-and-deploy.sh
+docker-build-ecr.sh
+.DS_Store
+.classpath
+.project
+.settings/

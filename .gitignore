@@ -1,0 +1,38 @@
+# Build artifacts
+target/
+*.jar
+*.war
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# Maven
+.m2/
+maven.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+temp.json
+
+# Kubernetes
+kubeconfig
+kubeconfig.yaml
+
+# Logs
+*.log
+logs/
+
+# Cache
+.cache/
+node_modules/

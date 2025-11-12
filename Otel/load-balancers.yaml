@@ -1,0 +1,32 @@
+---
+# Frontend Proxy - LoadBalancer
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-proxy-lb
+  namespace: otel-demo
+spec:
+  type: LoadBalancer
+  selector:
+    opentelemetry.io/name: frontend-proxy
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+
+---
+# Grafana - LoadBalancer
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-lb
+  namespace: otel-demo
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/instance: otel-demo
+    app.kubernetes.io/name: grafana
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP

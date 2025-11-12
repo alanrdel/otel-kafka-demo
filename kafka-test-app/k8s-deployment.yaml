@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-test-app
+  namespace: otel-demo
+  labels:
+    app: kafka-test-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-test-app
+  template:
+    metadata:
+      labels:
+        app: kafka-test-app
+    spec:
+      initContainers:
+      - name: build-app
+        image: maven:3.9-eclipse-temurin-17-alpine
+        workingDir: /build
+        command: 
+          - sh
+          - -c
+          - |
+            echo "📦 Extraindo código-fonte..."
+            tar xzf /src/kafka-app-src.tar.gz -C /build/
+            echo "🔨 Building application..."
+            mvn clean package -DskipTests -q
+            echo "✅ Build concluído!"
+            ls -lh target/*.jar
+        volumeMounts:
+        - name: src-code
+          mountPath: /src
+        - name: app-build
+          mountPath: /build
+      containers:
+      - name: kafka-test-app
+        image: eclipse-temurin:17-jre-alpine
+        imagePullPolicy: IfNotPresent
+        command: 
+          - sh
+          - -c
+          - |
+            echo "🚀 Iniciando aplicação..."
+            java -jar /build/target/kafka-test-app-1.0.0.jar
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+          value: "kafka.otel-demo.svc.cluster.local:9092"
+        volumeMounts:
+        - name: app-build
+          mountPath: /build
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /actuator/health
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+      volumes:
+      - name: src-code
+        configMap:
+          name: kafka-test-app-src
+      - name: app-build
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-test-app
+  namespace: otel-demo
+  labels:
+    app: kafka-test-app
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    protocol: TCP
+    name: http
+  selector:
+    app: kafka-test-app

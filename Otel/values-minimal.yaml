@@ -1,0 +1,36 @@
+# OpenTelemetry Demo - Collector Only para Dynatrace
+# Valores minimalistas
+
+opentelemetry-collector:
+  enabled: true
+  mode: deployment
+  
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+    
+    processors:
+      batch:
+        timeout: 10s
+    
+    exporters:
+      otlp:
+        endpoint: https://bwm98081.live.dynatrace.com/api/v2/otlp
+        headers:
+          Authorization: "Api-Token DT_TOKEN_REDACTED.PKD36YI6EQKJI77HS75LF6JLECJHF5DQ7ELXK55DJ7MSOFVGABYC6THJU7EFFBKH"
+    
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [otlp]
+        metrics:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [otlp]

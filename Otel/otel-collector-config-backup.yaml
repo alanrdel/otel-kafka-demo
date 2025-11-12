@@ -1,0 +1,47 @@
+apiVersion: v1
+data:
+  relay: |
+    connectors:
+      spanmetrics: {}
+    exporters:
+      debug: {}
+      opensearch:
+        http:
+          endpoint: http://opensearch:9200
+          tls:
+            insecure: true
+        logs_index: otel-logs
+        logs_index_time_format: yyyy-MM-dd
+      otlp:
+        endpoint: jaeger-collector:4317
+        tls:
+          insecure: true
+      otlphttp/prometheus:
+        endpoint: http://prometheus:9090/api/v1/otlp
+        tls:
+          insecure: true
+      otlphttp/dynatrace:
+        endpoint: https://bwm98081.live.dynatrace.com/api/v2/otlp
+        headers:
+          Authorization: "Api-Token DT_TOKEN_REDACTED.PKD36YI6EQKJI77HS75LF6JLECJHF5DQ7ELXK55DJ7MSOFVGABYC6THJU7EFFBKH"
+        tls:
+          insecure: false
+    receiversatchers...
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: otel-demo
+    meta.helm.sh/release-namespace: otel-demo
+  creationTimestamp: "2025-11-11T17:07:17Z"
+  labels:
+    app.kubernetes.io/component: standalone-collector
+    app.kubernetes.io/instance: otel-demo
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: opentelemetry-collector
+    app.kubernetes.io/part-of: opentelemetry-collector
+    app.kubernetes.io/version: 0.135.0
+    helm.sh/chart: opentelemetry-collector-0.134.0
+  name: otel-collector
+  namespace: otel-demo
+  resourceVersion: "3494689"
+  uid: b1ff3e56-1ff0-47ba-8466-b6fcc3f8014d

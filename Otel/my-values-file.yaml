@@ -1,0 +1,288 @@
+# OpenTelemetry Demo Helm Values - Customizado para Bradesco
+# Este arquivo define as configurações customizadas para o deploy do opentelemetry-demo
+
+# ========================
+# Configurações Globais
+# ========================
+default:
+  # Número de réplicas para cada componente
+  replicas: 1
+  
+  # Tag da imagem (deixe vazio para usar a versão padrão do chart)
+  image:
+    tag: "" # Usa a versão padrão do chart
+    pullPolicy: IfNotPresent
+  
+  # Variáveis de ambiente globais
+  env:
+    - name: OTEL_SERVICE_NAME
+      valueFrom:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: "metadata.labels['app.kubernetes.io/component']"
+    - name: OTEL_COLLECTOR_NAME
+      value: otel-collector
+    - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+      value: delta  # ou 'cumulative' conforme sua preferência
+    - name: OTEL_RESOURCE_ATTRIBUTES
+      value: 'service.name=$(OTEL_SERVICE_NAME),service.namespace=opentelemetry-demo'
+
+# ========================
+# Componentes
+# ========================
+components:
+  # ===== JAEGER =====
+  jaeger:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 16686
+    # Descomente para expor via NodePort
+    # nodePort: 30686
+
+  # ===== PROMETHEUS =====
+  prometheus:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 9090
+    # Descomente para expor via NodePort
+    # nodePort: 30090
+
+  # ===== GRAFANA =====
+  grafana:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 3000
+    # Descomente para expor via NodePort
+    # nodePort: 30300
+
+  # ===== OTEL COLLECTOR =====
+  otel-collector:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+    ports:
+      - name: otlp-grpc
+        value: 4317
+      - name: otlp-http
+        value: 4318
+      - name: metrics
+        value: 8888
+    # Configuração customizada para apontar ao Dynatrace
+    config:
+      exporters:
+        otlp:
+          endpoint: https://bwm98081.live.dynatrace.com/api/v2/otlp
+          headers:
+            Authorization: "Api-Token DT_TOKEN_REDACTED.PKD36YI6EQKJI77HS75LF6JLECJHF5DQ7ELXK55DJ7MSOFVGABYC6THJU7EFFBKH"
+      service:
+        pipelines:
+          traces:
+            receivers: [otlp, jaeger, zipkin]
+            processors: [batch]
+            exporters: [otlp]
+          metrics:
+            receivers: [otlp, prometheus]
+            processors: [batch]
+            exporters: [otlp]
+          logs:
+            receivers: [otlp]
+            processors: [batch]
+            exporters: [otlp]
+
+  # ===== OPENSEARCH =====
+  opensearch:
+    enabled: true
+    useDefault:
+      env: true
+
+  # ===== KAFKA =====
+  kafka:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 9092
+
+  # ===== POSTGRES =====
+  postgres:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 5432
+
+  # ===== MICROSSERVIÇOS - FRONTEND =====
+  frontend:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8080
+    # Descomente para expor via NodePort
+    # nodePort: 30800
+
+  # ===== MICROSSERVIÇOS - OUTROS =====
+  accounting:
+    enabled: true
+    useDefault:
+      env: true
+
+  ad:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8081
+
+  cart:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8082
+
+  checkout:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8083
+
+  currency:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8084
+
+  email:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8085
+
+  flagd:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8086
+
+  fraud-detection:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8087
+
+  frontend-proxy:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8088
+
+  image-provider:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8089
+
+  load-generator:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8090
+
+  payment:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8091
+
+  product-catalog:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8092
+
+  quote:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8093
+
+  recommendation:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8094
+
+  shipping:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 8095
+
+  # ===== VALKEY (Redis Cache) =====
+  valkey-cart:
+    enabled: true
+    useDefault:
+      env: true
+    service:
+      type: ClusterIP
+      port: 6379
+
+# ========================
+# Service Account
+# ========================
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# ========================
+# Observabilidade - Configurações Opcionais
+# ========================
+# Descomente as linhas abaixo para adicionar anotações para Prometheus scrape
+# podAnnotations:
+#   prometheus.io/scrape: "true"
+#   prometheus.io/port: "8888"
+#   prometheus.io/path: "/metrics"

@@ -1,0 +1,12 @@
+# ConfigMap com a aplicação JAR
+# Use: kubectl create configmap kafka-test-app-jar --from-file=target/kafka-test-app-1.0.0.jar -n otel-demo
+# Ou aplique este arquivo após gerar o JAR
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kafka-test-app-jar
+  namespace: otel-demo
+binaryData:
+  kafka-test-app-1.0.0.jar: |
+    # Será preenchido pelo script de deployment
